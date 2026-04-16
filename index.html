@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matchtacular — GDD</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --pink:       #FFB3C6;
+      --pink-dark:  #e8809a;
+      --mint:       #B5EAD7;
+      --mint-dark:  #74c9a8;
+      --lavender:   #C9B8F0;
+      --lav-dark:   #a088d8;
+      --yellow:     #FDEEA5;
+      --yellow-dark:#e8c840;
+      --peach:      #FFD5B8;
+      --blue-soft:  #B8DDF5;
+      --white:      #FFFDF9;
+      --off-white:  #FFF7F0;
+      --ink:        #3d2c4e;
+      --ink-soft:   #6b5880;
+      --border:     rgba(180,140,200,0.25);
+      --shadow:     rgba(180,140,200,0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Sprinkle background via CSS */
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background-color: var(--off-white);
+      background-image:
+        radial-gradient(circle, #FFB3C6 1.5px, transparent 1.5px),
+        radial-gradient(circle, #B5EAD7 1.5px, transparent 1.5px),
+        radial-gradient(circle, #C9B8F0 1.5px, transparent 1.5px),
+        radial-gradient(circle, #FDEEA5 1.5px, transparent 1.5px),
+        radial-gradient(circle, #FFD5B8 1.5px, transparent 1.5px),
+        radial-gradient(circle, #B8DDF5 1.5px, transparent 1.5px);
+      background-size:
+        130px 130px,
+        110px 110px,
+        150px 150px,
+        120px 120px,
+        140px 140px,
+        100px 100px;
+      background-position:
+        10px 20px,
+        55px 75px,
+        30px 100px,
+        85px 35px,
+        70px 110px,
+        20px 60px;
+      color: var(--ink);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Sprinkle lines - little rotated pills */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image:
+        linear-gradient(45deg, #FFB3C6 0%, #FFB3C6 100%),
+        linear-gradient(-30deg, #B5EAD7 0%, #B5EAD7 100%),
+        linear-gradient(70deg, #C9B8F0 0%, #C9B8F0 100%),
+        linear-gradient(-60deg, #FDEEA5 0%, #FDEEA5 100%),
+        linear-gradient(20deg, #FFD5B8 0%, #FFD5B8 100%),
+        linear-gradient(-45deg, #B8DDF5 0%, #B8DDF5 100%),
+        linear-gradient(55deg, #FFB3C6 0%, #FFB3C6 100%),
+        linear-gradient(-20deg, #C9B8F0 0%, #C9B8F0 100%);
+      background-size:
+        18px 5px, 14px 4px, 20px 5px, 16px 4px,
+        18px 5px, 12px 4px, 22px 5px, 15px 4px;
+      background-repeat: no-repeat;
+      background-position:
+        5% 8%, 18% 22%, 85% 12%, 72% 35%,
+        35% 68%, 60% 82%, 90% 60%, 45% 90%;
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #ffd6e8 0%, #e8d0ff 40%, #c8e8ff 100%);
+      border-bottom: 3px solid rgba(200,160,220,0.4);
+      padding: 64px 24px 52px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    /* Card pattern in header background */
+    header::before {
+      content: '🃏 🎴 🃏 🎴 🃏 🎴 🃏 🎴 🃏 🎴 🃏 🎴';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 10px;
+      font-size: 2rem;
+      opacity: 0.08;
+      pointer-events: none;
+      letter-spacing: 8px;
+      line-height: 2.4;
+    }
+
+    .header-inner { position: relative; z-index: 1; }
+
+    .genre-badge {
+      display: inline-block;
+      background: white;
+      color: var(--ink-soft);
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      padding: 5px 18px;
+      border-radius: 30px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(180,140,200,0.2);
+    }
+
+    .header-emoji {
+      font-size: 4.5rem;
+      display: block;
+      margin-bottom: 10px;
+      animation: bounce 2s ease-in-out infinite;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.1));
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50%       { transform: translateY(-10px) rotate(4deg); }
+    }
+
+    header h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(3rem, 9vw, 6rem);
+      color: var(--ink);
+      letter-spacing: 2px;
+      line-height: 1;
+      margin-bottom: 6px;
+      text-shadow: 3px 3px 0 rgba(180,140,200,0.3);
+    }
+
+    header h1 .pop {
+      color: var(--lav-dark);
+      -webkit-text-stroke: 0px;
+    }
+
+    .header-sub {
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-top: 12px;
+      margin-bottom: 28px;
+    }
+
+    .meta-chips {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-chip {
+      background: rgba(255,255,255,0.7);
+      border: 1.5px solid rgba(200,160,220,0.35);
+      backdrop-filter: blur(6px);
+      border-radius: 12px;
+      padding: 7px 18px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .meta-chip strong {
+      display: block;
+      font-size: 0.62rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--lav-dark);
+      margin-bottom: 1px;
+    }
+
+    /* Sprinkle divider */
+    .sprinkle-divider {
+      text-align: center;
+      font-size: 1.3rem;
+      letter-spacing: 12px;
+      padding: 12px 0 0;
+      opacity: 0.6;
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      background: var(--lavender);
+      border-top: 2px solid var(--lav-dark);
+      border-bottom: 2px solid var(--lav-dark);
+      overflow: hidden;
+      padding: 8px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 36px;
+      animation: marquee 20s linear infinite;
+      width: max-content;
+    }
+
+    .marquee-track span {
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.95rem;
+      color: var(--ink);
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .marquee-track .dot { color: var(--lav-dark); font-size: 0.6rem; }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--white);
+      border-bottom: 2.5px solid var(--pink);
+      padding: 0 20px;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 16px var(--shadow);
+    }
+
+    nav a {
+      color: var(--ink-soft);
+      text-decoration: none;
+      padding: 13px 15px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: 'Quicksand', sans-serif;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2.5px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--lav-dark);
+      border-bottom-color: var(--lavender);
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 46px 20px 100px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── SECTION CARDS ── */
+    .section-card {
+      background: rgba(255,253,249,0.92);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 34px 38px;
+      margin-bottom: 26px;
+      box-shadow: 0 6px 28px var(--shadow), 4px 4px 0 rgba(200,160,220,0.2);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Colored top accent per card */
+    .section-card:nth-child(1) { border-top: 5px solid var(--pink); }
+    .section-card:nth-child(2) { border-top: 5px solid var(--mint-dark); }
+    .section-card:nth-child(3) { border-top: 5px solid var(--lav-dark); }
+    .section-card:nth-child(4) { border-top: 5px solid var(--yellow-dark); }
+    .section-card:nth-child(5) { border-top: 5px solid var(--pink-dark); }
+    .section-card:nth-child(6) { border-top: 5px solid var(--mint-dark); }
+    .section-card:nth-child(7) { border-top: 5px solid var(--lav-dark); }
+    .section-card:nth-child(8) { border-top: 5px solid var(--yellow-dark); }
+
+    .section-card h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.55rem;
+      color: var(--ink);
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed rgba(200,160,220,0.3);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .section-number {
+      background: var(--lavender);
+      color: var(--lav-dark);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 8px;
+      letter-spacing: 1px;
+    }
+
+    .section-card p {
+      color: var(--ink-soft);
+      margin-bottom: 14px;
+      font-size: 0.97rem;
+      font-weight: 500;
+    }
+
+    .section-card p:last-child { margin-bottom: 0; }
+
+    /* ── INFO GRID ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .info-box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1.5px solid rgba(200,160,220,0.25);
+    }
+
+    .info-box:nth-child(1) { background: #fff0f5; }
+    .info-box:nth-child(2) { background: #f0fdf7; }
+    .info-box:nth-child(3) { background: #f5f0ff; }
+    .info-box:nth-child(4) { background: #fffdf0; }
+
+    .info-box .label {
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .info-box .value {
+      font-size: 0.95rem;
+      color: var(--ink);
+      font-weight: 700;
+      font-family: 'Fredoka One', cursive;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── CARD PREVIEW ── */
+    .card-preview {
+      background: linear-gradient(135deg, #fce4ff, #e8f5ff);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-width: 280px;
+      margin: 0 auto 12px;
+    }
+
+    .card-face {
+      background: white;
+      border: 2px solid var(--lavender);
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(180,140,200,0.15);
+      animation: cardFloat 3s ease-in-out infinite;
+    }
+
+    .card-face:nth-child(even) { animation-delay: 0.4s; }
+    .card-face:nth-child(3n)   { animation-delay: 0.8s; }
+
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-4px); }
+    }
+
+    .card-back {
+      background: linear-gradient(135deg, var(--lavender), var(--pink));
+      border: 2px solid var(--lav-dark);
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(180,140,200,0.2);
+    }
+
+    .card-preview p {
+      font-family: 'Fredoka One', cursive;
+      color: var(--ink);
+      font-size: 0.9rem;
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── DIFFICULTY CARDS ── */
+    .difficulty-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .diff-card {
+      border-radius: 14px;
+      padding: 16px 18px;
+      border: 2px solid rgba(200,160,220,0.3);
+      text-align: center;
+    }
+
+    .diff-card:nth-child(1) { background: #fff0f5; border-color: var(--pink); }
+    .diff-card:nth-child(2) { background: #f0fdf7; border-color: var(--mint-dark); }
+    .diff-card:nth-child(3) { background: #f5f0ff; border-color: var(--lav-dark); }
+
+    .diff-label {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1rem;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .diff-detail {
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    /* ── CONTROL LIST ── */
+    .control-list { list-style: none; margin-top: 10px; }
+
+    .control-list li {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 0;
+      border-bottom: 1.5px dashed rgba(200,160,220,0.3);
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .control-list li:last-child { border-bottom: none; }
+
+    .key-badge {
+      background: var(--ink);
+      color: var(--yellow);
+      font-size: 0.77rem;
+      font-family: 'Fredoka One', cursive;
+      padding: 5px 14px;
+      border-radius: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      letter-spacing: 0.5px;
+      box-shadow: 0 3px 0 rgba(61,44,78,0.3);
+    }
+
+    /* ── VAR TABLE ── */
+    .var-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+      margin-top: 14px;
+      font-size: 0.9rem;
+    }
+
+    .var-table th {
+      text-align: left;
+      color: var(--ink-soft);
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      padding: 4px 14px;
+      font-weight: 800;
+    }
+
+    .var-table td {
+      padding: 11px 14px;
+      color: var(--ink-soft);
+      background: #faf5ff;
+      font-weight: 500;
+    }
+
+    .var-table td:first-child {
+      color: var(--lav-dark);
+      font-weight: 800;
+      font-family: monospace;
+      font-size: 0.9rem;
+      border-radius: 12px 0 0 12px;
+    }
+
+    .var-table td:last-child { border-radius: 0 12px 12px 0; }
+
+    /* ── RULE LIST ── */
+    .rule-list { list-style: none; margin-top: 14px; }
+
+    .rule-list li {
+      background: linear-gradient(90deg, #fce8ff, #f5f0ff);
+      border-left: 4px solid var(--lav-dark);
+      border-radius: 0 12px 12px 0;
+      padding: 11px 16px;
+      margin-bottom: 8px;
+      color: var(--ink-soft);
+      font-size: 0.93rem;
+      font-weight: 500;
+    }
+
+    .rule-list li .if-word { color: var(--pink-dark); font-weight: 800; font-family: 'Fredoka One', cursive; }
+    .rule-list li .then-word { color: var(--mint-dark); font-weight: 800; font-family: 'Fredoka One', cursive; }
+
+    /* ── LOOP STEPS ── */
+    .loop-steps { list-style: none; counter-reset: step-counter; margin-top: 14px; }
+
+    .loop-steps li {
+      counter-increment: step-counter;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1.5px dashed rgba(200,160,220,0.25);
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .loop-steps li:last-child { border-bottom: none; }
+
+    .loop-steps li::before {
+      content: counter(step-counter);
+      background: var(--lavender);
+      color: var(--lav-dark);
+      font-weight: 800;
+      font-size: 0.82rem;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: 'Fredoka One', cursive;
+    }
+
+    /* ── CHANGE BLOCK ── */
+    .change-block {
+      background: #fdf5ff;
+      border: 1.5px solid rgba(200,160,220,0.3);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+    }
+
+    .change-block .problem-label {
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #d46060;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .change-block .fix-label {
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--mint-dark);
+      font-weight: 800;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+
+    /* ── FLOWCHART ── */
+    .flowchart {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .flow-box {
+      background: #fdf5ff;
+      border: 2px solid rgba(200,160,220,0.45);
+      border-radius: 14px;
+      padding: 11px 26px;
+      text-align: center;
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-width: 220px;
+      max-width: 360px;
+    }
+
+    .flow-box.decision {
+      background: var(--yellow);
+      border-color: var(--yellow-dark);
+      font-weight: 700;
+    }
+
+    .flow-box.start-end {
+      background: linear-gradient(135deg, var(--lavender), var(--pink));
+      border: none;
+      color: var(--ink);
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      border-radius: 30px;
+      box-shadow: 0 4px 16px rgba(200,160,220,0.3);
+    }
+
+    .flow-box.win {
+      background: linear-gradient(135deg, var(--mint), #a8f0d8);
+      border: none;
+      color: var(--ink);
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      border-radius: 30px;
+      box-shadow: 0 4px 16px rgba(116,201,168,0.35);
+    }
+
+    .flow-arrow { color: var(--lav-dark); font-size: 1.4rem; padding: 2px 0; }
+
+    .flow-branch { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin: 4px 0; }
+    .flow-branch-item { display: flex; flex-direction: column; align-items: center; }
+    .flow-branch-label { font-size: 0.72rem; color: var(--ink-soft); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--ink-soft);
+      font-size: 0.82rem;
+      border-top: 2px dashed rgba(200,160,220,0.4);
+      font-family: 'Fredoka One', cursive;
+      letter-spacing: 0.5px;
+      position: relative;
+      z-index: 1;
+    }
+
+    footer .sprinkles { display: block; font-size: 1.1rem; letter-spacing: 8px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- ══ HEADER ══ -->
+  <header>
+    <div class="header-inner">
+      <div class="genre-badge">🎴 Card Matching Game</div>
+      <span class="header-emoji">🃏</span>
+      <h1>Match<span class="pop">tacular</span></h1>
+      <p class="header-sub">Game Design Document &nbsp;·&nbsp; 2025</p>
+      <div class="meta-chips">
+        <div class="meta-chip"><strong>Type</strong>2D / Physical</div>
+        <div class="meta-chip"><strong>Platform</strong>Computer &amp; Physical</div>
+        <div class="meta-chip"><strong>Audience</strong>Ages 9+</div>
+        <div class="meta-chip"><strong>Genre</strong>Memory / Matching</div>
+      </div>
+    </div>
+    <div class="sprinkle-divider">🍬 🌸 ✨ 🍭 💖 ✨ 🌸 🍬</div>
+  </header>
+
+  <!-- ══ MARQUEE ══ -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>FLIP THE CARDS</span><span class="dot">✦</span>
+      <span>FIND THE MATCH</span><span class="dot">✦</span>
+      <span>BEAT THE CLOCK</span><span class="dot">✦</span>
+      <span>CAN YOU REMEMBER?</span><span class="dot">✦</span>
+      <span>FLIP THE CARDS</span><span class="dot">✦</span>
+      <span>FIND THE MATCH</span><span class="dot">✦</span>
+      <span>BEAT THE CLOCK</span><span class="dot">✦</span>
+      <span>CAN YOU REMEMBER?</span><span class="dot">✦</span>
+    </div>
+  </div>
+
+  <!-- ══ NAV ══ -->
+  <nav>
+    <a href="#overview">🃏 Overview</a>
+    <a href="#goal">🎯 Goal</a>
+    <a href="#controls">🖱️ Controls</a>
+    <a href="#mechanics">⚙️ Mechanics</a>
+    <a href="#loop">🔁 Loop</a>
+    <a href="#playtesting">🧪 Testing</a>
+    <a href="#flowchart">📊 Flowchart</a>
+    <a href="#reflection">💭 Reflection</a>
+  </nav>
+
+  <!-- ══ MAIN ══ -->
+  <main>
+
+    <!-- ── 01 OVERVIEW ── -->
+    <section class="section-card" id="overview">
+      <h2><span class="section-number">01</span> 🃏 Game Overview</h2>
+
+      <p>
+        <strong>Matchtacular</strong> is a fast-paced memory card matching game where the objective is to find and match all the pairs of cards before time runs out! Cards are laid face-down, shuffled to keep things tricky, and players have to flip them over and remember where each one is to make matches.
+      </p>
+      <p>
+        The game can be played on a computer <em>or</em> as a physical card game. Each round has a set number of cards and a matching timer — the more cards, the more time you get. But here's the twist: <strong>the cards shuffle and move</strong> to throw you off when you least expect it!
+      </p>
+
+      <!-- Card preview visual -->
+      <div class="card-preview">
+        <div class="card-grid">
+          <div class="card-face">🌸</div>
+          <div class="card-back">✨</div>
+          <div class="card-face">⭐</div>
+          <div class="card-back">✨</div>
+          <div class="card-back">✨</div>
+          <div class="card-face">🌸</div>
+          <div class="card-back">✨</div>
+          <div class="card-face">⭐</div>
+        </div>
+        <p>🎴 Flip the cards — find the matching pairs! 🎴</p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box"><div class="label">Game Type</div><div class="value">2D / Physical</div></div>
+        <div class="info-box"><div class="label">Platform</div><div class="value">Computer &amp; Cards</div></div>
+        <div class="info-box"><div class="label">Target Audience</div><div class="value">Ages 9+</div></div>
+        <div class="info-box"><div class="label">Genre</div><div class="value">Memory / Matching</div></div>
+      </div>
+
+      <!-- Difficulty levels -->
+      <p style="margin-top:22px; margin-bottom: 0;"><strong>Difficulty Levels:</strong></p>
+      <div class="difficulty-grid">
+        <div class="diff-card">
+          <div class="diff-label">🟢 Easy</div>
+          <div class="diff-detail">16 cards<br>⏱️ 30 seconds</div>
+        </div>
+        <div class="diff-card">
+          <div class="diff-label">🟡 Medium</div>
+          <div class="diff-detail">24 cards<br>⏱️ 45 seconds</div>
+        </div>
+        <div class="diff-card">
+          <div class="diff-label">🔴 Hard</div>
+          <div class="diff-detail">32 cards<br>⏱️ 60 seconds</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 02 GOAL ── -->
+    <section class="section-card" id="goal">
+      <h2><span class="section-number">02</span> 🎯 Game Goal</h2>
+      <p>Match <strong>all the cards</strong> in pairs before the timer hits zero! The cards start face-down — you flip two at a time and try to remember where matching pairs are. If both cards match, they stay face-up. If not, they flip back over and the clock keeps ticking!</p>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="label">✅ Win Condition</div>
+          <div class="value">Match all card pairs before time runs out!</div>
+        </div>
+        <div class="info-box">
+          <div class="label">❌ Lose Condition</div>
+          <div class="value">Timer hits zero before all cards are matched.</div>
+        </div>
+      </div>
+
+      <p style="margin-top:18px;">
+        💡 <strong>Scoring:</strong> Each time you win a round, you earn <strong>1 point</strong>. Play multiple rounds against other players to see who can rack up the highest score!
+      </p>
+    </section>
+
+    <!-- ── 03 CONTROLS ── -->
+    <section class="section-card" id="controls">
+      <h2><span class="section-number">03</span> 🖱️ Player Controls</h2>
+      <ul class="control-list">
+        <li><span class="key-badge">Click / Tap</span> Flip a card face-up</li>
+        <li><span class="key-badge">← Left Arrow</span> Move selection left on the card grid</li>
+        <li><span class="key-badge">→ Right Arrow</span> Move selection right on the card grid</li>
+        <li><span class="key-badge">↑ Up Arrow</span> Move selection up on the card grid</li>
+        <li><span class="key-badge">↓ Down Arrow</span> Move selection down on the card grid</li>
+        <li><span class="key-badge">Space / Enter</span> Flip the selected card</li>
+      </ul>
+
+      <p style="margin-top: 16px;">
+        🃏 <strong>Physical version:</strong> Players simply pick up and flip cards by hand, taking turns or racing against a phone timer.
+      </p>
+    </section>
+
+    <!-- ── 04 MECHANICS ── -->
+    <section class="section-card" id="mechanics">
+      <h2><span class="section-number">04</span> ⚙️ Game Mechanics &amp; Logic</h2>
+
+      <p><strong>Main Actions:</strong></p>
+      <ul style="color:var(--ink-soft); margin: 8px 0 22px 22px; line-height:2.2; font-weight:500;">
+        <li>🔀 Shuffle all cards and place them face-down on the grid</li>
+        <li>⏱️ Start the countdown timer based on difficulty</li>
+        <li>🃏 Flip two cards per turn — try to find a matching pair</li>
+        <li>✅ Matched pairs stay face-up and are removed from play</li>
+        <li>🔄 Unmatched pairs flip back face-down (remember where they were!)</li>
+        <li>😈 Cards may <strong>shuffle positions</strong> mid-round to keep players on their toes</li>
+      </ul>
+
+      <p style="margin-bottom:8px;"><strong>Variables:</strong></p>
+      <table class="var-table">
+        <thead>
+          <tr>
+            <th>Variable Name</th>
+            <th>Starting Value</th>
+            <th>What It Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>score</td>
+            <td>0</td>
+            <td>Tracks how many rounds the player has won</td>
+          </tr>
+          <tr>
+            <td>timeRemaining</td>
+            <td>30–60 sec</td>
+            <td>Counts down from the starting time; game ends at 0</td>
+          </tr>
+          <tr>
+            <td>matchesFound</td>
+            <td>0</td>
+            <td>How many pairs have been successfully matched</td>
+          </tr>
+          <tr>
+            <td>totalPairs</td>
+            <td>8 or 16</td>
+            <td>Total pairs to find (8 for 16 cards, 16 for 32 cards)</td>
+          </tr>
+          <tr>
+            <td>flipsThisTurn</td>
+            <td>0</td>
+            <td>Resets to 0 each turn; allows max 2 flips per turn</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="margin-top:24px; margin-bottom:8px;"><strong>If / Then Rules:</strong></p>
+      <ul class="rule-list">
+        <li><span class="if-word">If</span> two flipped cards match → <span class="then-word">they stay face-up + matchesFound +1</span></li>
+        <li><span class="if-word">If</span> two flipped cards do NOT match → <span class="then-word">both flip back face-down</span></li>
+        <li><span class="if-word">If</span> matchesFound = totalPairs → <span class="then-word">player wins! score +1</span></li>
+        <li><span class="if-word">If</span> timeRemaining = 0 → <span class="then-word">game over (lose)</span></li>
+        <li><span class="if-word">If</span> player wins → <span class="then-word">play another round to increase score</span></li>
+        <li><span class="if-word">If</span> shuffle trigger fires → <span class="then-word">unmatched cards move positions on the board</span></li>
+      </ul>
+    </section>
+
+    <!-- ── 05 GAME LOOP ── -->
+    <section class="section-card" id="loop">
+      <h2><span class="section-number">05</span> 🔁 Game Loop</h2>
+      <p>These steps repeat over and over while the game is running:</p>
+      <ol class="loop-steps">
+        <li>Shuffle all cards and lay them face-down on the grid</li>
+        <li>Start the countdown timer</li>
+        <li>Check for player input — did they flip a card?</li>
+        <li>Flip the selected card face-up (max 2 per turn)</li>
+        <li>Check if the two flipped cards match</li>
+        <li>If match: keep face-up, add to matchesFound. If no match: flip back down</li>
+        <li>Update the score display and timer</li>
+        <li>Check win/lose conditions — did all cards get matched? Did time run out?</li>
+        <li>Repeat until the game ends!</li>
+      </ol>
+    </section>
+
+    <!-- ── 06 PLAYTESTING ── -->
+    <section class="section-card" id="playtesting">
+      <h2><span class="section-number">06</span> 🧪 Playtesting &amp; Changes</h2>
+      <p>Changes made after testing the game with real players:</p>
+
+      <div class="change-block">
+        <div class="problem-label">⚠️ Problem Found</div>
+        <p>Players said the game was too easy — they could memorize all cards without a challenge.</p>
+        <div class="fix-label">✅ Changes Made</div>
+        <p>Added more cards per round and reduced the allowed time. Also introduced the mid-round <strong>card shuffle mechanic</strong> so players lose track of where cards were!</p>
+      </div>
+    </section>
+
+    <!-- ── 07 FLOWCHART ── -->
+    <section class="section-card" id="flowchart">
+      <h2><span class="section-number">07</span> 📊 Logic Flowchart</h2>
+      <p>This diagram shows how the game logic flows from start to finish:</p>
+
+      <div class="flowchart">
+        <div class="flow-box start-end">🃏 Start Game</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box">Shuffle cards &amp; place face-down. Set timer (30–60 sec)</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box decision">⏱️ Did timer run out?</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-branch">
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">Yes</div>
+            <div class="flow-box start-end">💔 Game Over — Time's Up!</div>
+          </div>
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">No</div>
+            <div class="flow-box">Player flips a card 🃏</div>
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box decision">Was a 2nd card flipped this turn?</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-branch">
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">No</div>
+            <div class="flow-box">Wait for 2nd flip ↑</div>
+          </div>
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">Yes</div>
+            <div class="flow-box">Compare both cards</div>
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box decision">✨ Do the two cards match?</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-branch">
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">Yes</div>
+            <div class="flow-box">Keep face-up! matchesFound +1 🎉</div>
+          </div>
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">No</div>
+            <div class="flow-box">Flip both back down 😬</div>
+          </div>
+        </div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-box decision">matchesFound = totalPairs?</div>
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-branch">
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">Yes</div>
+            <div class="flow-box win">🏆 You Win! Score +1 — Play Again?</div>
+          </div>
+          <div class="flow-branch-item">
+            <div class="flow-branch-label">No</div>
+            <div class="flow-box">Keep playing — Loop back ↑</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 08 REFLECTION ── -->
+    <section class="section-card" id="reflection">
+      <h2><span class="section-number">08</span> 💭 Designer Reflection</h2>
+
+      <p>
+        Making Matchtacular taught us that simple game concepts can become really exciting with the right twist. A memory card game is something everyone knows — but adding a <strong>shuffle mechanic</strong> that scrambles the cards mid-round turns it into a much more intense challenge!
+      </p>
+      <p>
+        Playtesting was super important. We found out the hard way that if players have too long to memorize cards, it stops being fun. By cutting the timer and adding more cards, we made the game feel like a real race.
+      </p>
+      <p>
+        Our game uses core programming ideas — <strong>variables</strong> to track time and matches, <strong>if/then logic</strong> to check for wins and losses, and a <strong>game loop</strong> that keeps everything running smoothly round after round.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <span class="sprinkles">🍬 🌸 🃏 💖 🃏 🌸 🍬</span>
+    Matchtacular &nbsp;·&nbsp; Game Design &amp; Programming &nbsp;·&nbsp; 2025
+  </footer>
+
+</body>
+</html>
